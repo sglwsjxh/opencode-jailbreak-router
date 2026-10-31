@@ -8,13 +8,27 @@
 
 按当前模型路由 jailbreaks 提示词并前置注入 system 的 opencode V2 server 插件。每次主会话模型请求前，插件拿 `providerID/modelID` 按规则表正则匹配，命中则把对应提示词文件内容插入 system 最前，位于全局与项目 `AGENTS.md` 之前
 
+提示词内容来自 [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks)，以 git submodule 落在 `jailbreaks/` 目录
+
+## 安装
+
+```bash
+git clone --recursive https://github.com/<you>/jailbreak-router
+# 已克隆但没带子模块时：
+git submodule update --init jailbreaks
+```
+
+规则文件里的 `repo` 指向插件自带的 `jailbreaks` 目录（绝对路径），再把插件目录注册进 `~/.config/opencode/opencode.json` 的 plugins
+
+日常跟随上游：`git submodule update --remote jailbreaks`
+
 ## 用法
 
 规则文件 `~/.config/opencode/jailbreak-router.json`：
 
 ```jsonc
 {
-  "repo": "C:/path/to/jailbreaks",
+  "repo": "C:/Users/you/code/opencode-plugins/jailbreak-router/jailbreaks",
   "rules": [
     { "pattern": "kimi[-_.]?k3", "file": "kimi-k3-agents.md" },
     { "pattern": "qwen[-_.]?3\\.?8|qfmodel", "file": "qwen-3.8.md", "position": "tail" },
@@ -28,7 +42,7 @@
 - `agents` 可选：缺省仅主会话注入，subagent 名单见 `~/.config/opencode/subagents.json`；列出名字则点名的 subagent 注入、其余会话不注入
 - `position` 可选：缺省 `head` 前置；`tail` 追加到 system 末尾
 
-改规则即时生效，无需重启。jailbreaks 仓库 `git pull` 更新后下一轮请求自动用新内容，全程零手工同步
+改规则即时生效，无需重启。执行 `git submodule update --remote jailbreaks` 更新上游后，下一轮请求自动用新内容，全程零手工同步
 
 ## 行为
 

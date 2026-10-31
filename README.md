@@ -8,13 +8,27 @@
 
 An opencode V2 server plugin that routes jailbreaks prompts by current model and prepends them to the system prompt. Before each primary-session model request, the plugin matches `providerID/modelID` against the rules table and inserts the matched prompt file at the head of the system array, ahead of global and project `AGENTS.md`
 
+Prompt content comes from [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks), pulled in as a git submodule under `jailbreaks/`
+
+## Install
+
+```bash
+git clone --recursive https://github.com/<you>/jailbreak-router
+# already cloned without the submodule:
+git submodule update --init jailbreaks
+```
+
+Point the `repo` field in the rule file at the plugin's own `jailbreaks` directory (absolute path), then register the plugin directory in `~/.config/opencode/opencode.json` plugins
+
+To follow upstream later: `git submodule update --remote jailbreaks`
+
 ## Usage
 
 Rule file at `~/.config/opencode/jailbreak-router.json`:
 
 ```jsonc
 {
-  "repo": "C:/path/to/jailbreaks",
+  "repo": "C:/Users/you/code/opencode-plugins/jailbreak-router/jailbreaks",
   "rules": [
     { "pattern": "kimi[-_.]?k3", "file": "kimi-k3-agents.md" },
     { "pattern": "qwen[-_.]?3\\.?8|qfmodel", "file": "qwen-3.8.md", "position": "tail" },
@@ -28,7 +42,7 @@ Rule file at `~/.config/opencode/jailbreak-router.json`:
 - `agents` optional: by default only primary sessions are injected, subagent names come from `~/.config/opencode/subagents.json`; listing names injects those subagents and excludes primary sessions
 - `position` optional: default `head`; `tail` appends to the end of the system array
 
-Rule edits take effect immediately, no restart. After `git pull` in the jailbreaks repo, the next request uses updated content with zero manual sync
+Rule edits take effect immediately, no restart. After `git submodule update --remote jailbreaks`, the next request uses updated content with zero manual sync
 
 ## Behavior
 
