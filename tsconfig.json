@@ -12,5 +12,5 @@
     "erasableSyntaxOnly": true,
     "types": ["node", "bun"]
   },
-  "include": ["core/*.ts", "opencode/*.ts"]
+  "include": ["index.ts", "rules/rules.ts", "test/rules.test.ts"]
 }

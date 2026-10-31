@@ -1,12 +1,12 @@
 {
   "name": "jailbreak-router",
-  "version": "0.2.0",
+  "version": "0.1.0",
   "description": "按当前模型路由 jailbreaks 提示词并前置注入 system",
   "type": "module",
   "private": true,
-  "main": "./opencode/index.ts",
+  "main": "./index.ts",
   "exports": {
-    ".": "./opencode/index.ts"
+    ".": "./index.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

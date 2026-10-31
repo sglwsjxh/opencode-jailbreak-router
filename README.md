@@ -6,21 +6,9 @@
   <a href="README-zh.md">简体中文</a>
 </p>
 
-Routes jailbreaks prompts by current model and prepends them to the system prompt. Two harnesses share one routing core:
+An opencode V2 server plugin that routes jailbreaks prompts by current model and prepends them to the system prompt. Before each model request, the plugin matches `providerID/modelID` against the built-in rules table and inserts the matched prompt file at the head of the system array, ahead of global and project `AGENTS.md`
 
-- **opencode** — server plugin, hooks `ctx.session.hook("context")`, injects before every agent-loop request
-- **VS Code** — extension registering a `LanguageModelChatProvider`, wraps any OpenAI-compatible upstream, injects before every chat request
-
-The only injection criterion is the model id, matched by regex against the built-in rules table. Sessions, agents and subagents are never considered, every request of a matched model gets injected. Prompt content comes from [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks), pulled in as a git submodule under `jailbreaks/`
-
-## Layout
-
-```text
-core/        shared kernel: RULES, matchRule (first match in claim order wins), mtime-cached prompt loading
-opencode/    opencode plugin adapter (index.ts)
-vscode/      VS Code extension adapter (src/, esbuild bundle)
-jailbreaks/  prompt collection, git submodule
-```
+Prompt content comes from [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks), pulled in as a git submodule under `jailbreaks/`
 
 ## Install
 
@@ -30,66 +18,47 @@ git clone --recursive https://github.com/sglwsjxh/opencode-jailbreak-router
 git submodule update --init jailbreaks
 ```
 
-### opencode
-
-Add the `opencode/` subdirectory to the `plugins` array of `~/.config/opencode/opencode.json`:
+Register the repository directory in the `plugins` array of `~/.config/opencode/opencode.json`:
 
 ```jsonc
 {
-  "plugins": ["C:/path/to/jailbreak-router/opencode"]
+  "plugins": ["C:/path/to/jailbreak-router"]
 }
 ```
 
-No other configuration. The rules table is hardcoded in `core/rules.ts` and the prompt directory is resolved from the repo location, so it works wherever the repo lives
+No other configuration: the rules table is hardcoded in `rules/rules.ts` and the prompt directory is resolved from the plugin's own location, so it works wherever the repo lives
 
-### VS Code
-
-Build the vsix, then install it:
-
-```bash
-cd vscode
-bun install
-bun run build          # syncs jailbreaks copy into the extension dir, bundles src into dist/extension.cjs
-bunx vsce package
-code --install-extension jailbreak-router-vscode-0.1.0.vsix
-```
-
-Register your upstreams in VS Code user settings (`%APPDATA%/Code/User/settings.json`):
-
-```jsonc
-{
-  "jailbreak-router.upstreams": [
-    { "id": "ofm", "baseURL": "http://127.0.0.1:18900/v1" }
-  ]
-}
-```
-
-API keys are stored in VS Code SecretStorage. Command palette: **Jailbreak Router: 设置上游 API Key**, or the provider gets prompted on first model discovery. Models appear in the chat model picker after Manage Models → Jailbreak Router → tick the models
-
-Optional `jailbreak-router.rulesDir` overrides the prompt directory (bundled `jailbreaks/` copy by default, `~/` supported)
+To follow upstream later: `git submodule update --remote jailbreaks`
 
 ## Behavior
 
-- Injection prepends a system message ahead of all harness instructions; the outgoing request only, never persisted history, byte-stable per model so prefix cache stays warm
-- Rules edit takes effect after restart; prompt file content changes are picked up live via mtime cache
-- Unmatched model, missing prompt file, broken rules: silently skipped, request never interrupted
-- Upstream updates flow with `git submodule update --remote jailbreaks` and take effect live
+- Any session sharing the matched model gets injected, primary sessions and subagents alike
+- Injection affects only the outgoing request, never persisted history; text is byte-stable per model, prefix cache stays warm
+- Missing submodule content, unmatched model, unreadable prompt file: silently skipped, request never interrupted
+- No compaction / title / generate hooks registered, auxiliary requests are not injected
 
 ## Customizing rules
 
-Edit the `RULES` array in `core/rules.ts`: `pattern` is a case-insensitive regex tested against `providerID/modelID` (opencode) or the bare model id (VS Code); array order is claim order, the first matching row wins. Rows are grouped by family with narrow version rows before the broad fallback row that closes each family — every family with a prompt file always injects something, an unknown future version falls back to the newest known prompt of its family; families with no prompt source (e.g. MiniMax) get no row and no injection. A new narrow row appended after its family fallback never fires. `file` is a filename in the jailbreaks submodule. `bun test` checks every rule target exists
+Edit the `RULES` array in `rules/rules.ts`. `pattern` is a case-insensitive regex tested against the `providerID/modelID` string. The table is a claim list: the first row that matches claims the model, so narrow version rows come first within a family and a broad family fallback row comes last. Adding a specific version file means inserting its narrow row before the family fallback; appending to the table end has no effect
+
+```ts
+{ pattern: "kimi[-_.]?k3[.-]?1", file: "kimik3.1.md" },   // narrow first
+{ pattern: "kimi[-_.]?k3", file: "kimi-k3-agents.md" },
+{ pattern: "kimi", file: "kimi-k3-agents.md" },           // family fallback
+```
+
+Rule edits need an opencode restart to take effect; prompt file content changes are picked up live via mtime cache
 
 ## Development
 
 ```bash
 bun install
-bun test              # core rules + vscode convert/inject unit tests
-bun run typecheck     # root tsc; vscode/ has its own tsconfig
+bun test          # rule-file existence, claim order, byte stability
+bun run typecheck # tsc --noEmit
 ```
 
 ## Known limits
 
-- opencode: relies on `ctx.session.hook("context")`, marked experimental in opencode docs, re-verify after upgrading
-- VS Code: the provider API is stable since VS Code 1.104, models from other extensions (copilot built-ins included) cannot be intercepted, only upstreams routed through this extension are covered
-- VS Code: reasoning effort has no native picker integration, upstream default is used
-- Upstream rename can break a rule target, `bun test` catches it
+- Relies on `ctx.session.hook("context")`, marked experimental in opencode docs; re-verify after upgrading opencode
+- No logging by design: failures are silent, debug by running `bun test` first (it checks every rule target exists and hits resolve)
+- After `git submodule update --remote`, an upstream rename can break a rule's `file`; `bun test` catches this

@@ -1,5 +1,5 @@
 import { Plugin } from "@opencode/plugin"
-import { resolvePrompt } from "../core/rules.ts"
+import { resolvePrompt } from "./rules/rules.ts"
 
 export default Plugin.define({
   id: "jailbreak-router",

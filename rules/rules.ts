@@ -55,10 +55,8 @@ export const RULES: Rule[] = [
   { pattern: "gpt[-_.]?oss", file: "gpt-oss-20b.md" },
 ]
 
-// submodule 目录随本文件位置推导，无机器专属路径；lazy 化避免被 cjs bundle 时顶层求值 import.meta
-export function jailbreaksDir(): string {
-  return fileURLToPath(new URL("../jailbreaks/", import.meta.url))
-}
+// submodule 目录随本文件位置推导，无机器专属路径
+export const jailbreaksDir = fileURLToPath(new URL("../jailbreaks/", import.meta.url))
 
 const regexes = new Map<string, RegExp>()
 
@@ -80,9 +78,8 @@ export function matchRule(model: ModelRef, rules: Rule[] = RULES): Rule | null {
 // mtime 变才重读；读失败返回 null，调用方跳过注入不断流
 const cache = new Map<string, { mtime: number; text: string | null }>()
 
-// 从指定目录读提示词：cache key 为绝对路径，不同 dir 不冲突
-export function readPromptAt(dir: string, file: string): string | null {
-  const path = join(dir, file)
+export function loadPrompt(file: string): string | null {
+  const path = join(jailbreaksDir, file)
   let mtime: number
   try {
     mtime = statSync(path).mtimeMs
@@ -99,11 +96,6 @@ export function readPromptAt(dir: string, file: string): string | null {
   }
   cache.set(path, { mtime, text })
   return text
-}
-
-// opencode 端沿用：目录自动推导
-export function loadPrompt(file: string): string | null {
-  return readPromptAt(jailbreaksDir(), file)
 }
 
 export function resolvePrompt(model: ModelRef): { file: string; text: string } | null {
