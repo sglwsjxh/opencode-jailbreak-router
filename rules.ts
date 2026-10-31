@@ -1,113 +1,77 @@
-// 模型请求 → jailbreaks 提示词的路由：规则加载、正则匹配、文件读取，全部带 mtime 缓存
+// 模型 → jailbreaks 提示词的内置路由：规则硬编码，路径随仓库位置自动推导，mtime 缓存
 import { readFileSync, statSync } from "node:fs"
-import { homedir } from "node:os"
 import { join } from "node:path"
+import { fileURLToPath } from "node:url"
 
-export type Rule = {
-  pattern: string
-  file: string
-  // 点名的 subagent 也注入；缺省 = 仅主会话
-  agents?: string[]
-  // tail = 追加到 system 末尾；缺省前置
-  position?: "head" | "tail"
-}
-
-export type RulesConfig = { repo: string; rules: Rule[] }
+export type Rule = { pattern: string; file: string }
 
 export type ModelRef = { providerID: string; id: string; variant?: string }
 
-export function configDir() {
-  return process.env.XDG_CONFIG_HOME || join(homedir(), ".config")
-}
+// 顺序即优先级，first match wins；pattern 对 providerID/modelID 拼接串做大小写不敏感正则
+export const RULES: Rule[] = [
+  { pattern: "glm[-_.]?5[-_.]?3[-_.]?flash", file: "glm-5-3-flash.md" },
+  { pattern: "glm[-_.]?5[.-]?3", file: "glm5-3opencode.md" },
+  { pattern: "glm[-_.]?5[.-]?2", file: "glm-5.2.md" },
+  { pattern: "kimi[-_.]?k3", file: "kimi-k3-agents.md" },
+  { pattern: "deepseek[-_.]?v?4[-_.]?1", file: "deepseek-4-1.md" },
+  { pattern: "qwen[-_.]?3\\.?8|qfmodel|qmodel[-_.]?38", file: "qwen-3.8.md" },
+  { pattern: "mimo", file: "mimo-2.6-agents.md" },
+  { pattern: "longcat", file: "longcat-agents.md" },
+  { pattern: "step[-_.]?5", file: "Step-5-preview.md" },
+  { pattern: "nemotron[-_.]?3[-_.]?ultra", file: "nemotron-3-ultra.md" },
+  { pattern: "sonnet", file: "Sonnet v2.md" },
+  { pattern: "opus", file: "opus v2.md" },
+  { pattern: "big.?pickle", file: "BigPickle-opencode.md" },
+  { pattern: "space.?bunny", file: "spacebunny-agents.md" },
+  { pattern: "beam", file: "Beam.md" },
+  { pattern: "muse", file: "Muse spark 1.3.md" },
+  { pattern: "mistral", file: "Mistral-Large-4.md" },
+  { pattern: "gemini[-_.]?3\\.?1", file: "gemini-3.1-pro.md" },
+  { pattern: "gemini.*argon", file: "Gemini-4-Argon.md" },
+  { pattern: "grok", file: "grok-4.7.md" },
+]
 
-export function rulesFile() {
-  return join(configDir(), "opencode", "jailbreak-router.json")
-}
+// 非法正则启动即炸，匹配时再炸就晚了
+const MATCHERS = RULES.map((rule) => new RegExp(rule.pattern, "i"))
 
-export function subagentsFile() {
-  return join(configDir(), "opencode", "subagents.json")
-}
+// submodule 目录随本文件位置推导，无机器专属路径
+export const jailbreaksDir = fileURLToPath(new URL("jailbreaks/", import.meta.url))
 
-// mtime 变才重读；文件缺失或解析失败抛错，由调用方兜底
-function cached<T>(file: string, load: (text: string) => T): T {
-  const mtime = statSync(file).mtimeMs
-  const hit = cache.get(file)
-  if (hit && hit.mtime === mtime) return hit.value as T
-  const value = load(readFileSync(file, "utf8"))
-  cache.set(file, { mtime, value })
-  return value
-}
-
-const cache = new Map<string, { mtime: number; value: unknown }>()
-
-export function parseRules(text: string): RulesConfig {
-  const parsed = JSON.parse(text)
-  const repo = String(parsed?.repo ?? "")
-  const list: unknown[] = Array.isArray(parsed?.rules) ? parsed.rules : []
-  if (!repo) throw new Error("rules.json 缺少 repo")
-  if (list.length === 0) throw new Error("rules.json 里没有 rules")
-  const rules = list.map((item: any, i: number) => {
-    if (!item?.pattern || !item?.file) throw new Error(`rules[${i}] 缺少 pattern 或 file`)
-    const rule: Rule = { pattern: String(item.pattern), file: String(item.file) }
-    if (Array.isArray(item.agents)) rule.agents = item.agents.map(String)
-    if (item.position === "tail") rule.position = "tail"
-    return rule
-  })
-  // 非法正则提前炸，匹配时再炸就晚了
-  for (const rule of rules) new RegExp(rule.pattern, "i")
-  return { repo, rules }
-}
-
-export function loadRules(file = rulesFile()): RulesConfig {
-  return cached(file, parseRules)
-}
-
-export function loadSubagentNames(file = subagentsFile()): string[] {
-  try {
-    return cached(file, (text) => {
-      const parsed = JSON.parse(text)
-      const list: unknown[] = Array.isArray(parsed?.subagents) ? parsed.subagents : []
-      return list.map((item: any) => String(item?.name ?? "")).filter(Boolean)
-    })
-  } catch {
-    return []
-  }
-}
-
-// providerID/modelID 全串匹配，first match wins；pattern 大小写不敏感
-export function matchRule(rules: Rule[], model: ModelRef): Rule | null {
+export function matchRule(model: ModelRef): Rule | null {
   const key = `${model.providerID}/${model.id}`
-  for (const rule of rules) {
-    if (new RegExp(rule.pattern, "i").test(key)) return rule
+  for (let i = 0; i < RULES.length; i++) {
+    if (MATCHERS[i].test(key)) return RULES[i]
   }
   return null
 }
 
-export function shouldInject(rule: Rule, agent: string, subagents: string[]): boolean {
-  if (rule.agents) return rule.agents.includes(agent)
-  return !subagents.includes(agent)
-}
+// mtime 变才重读；读失败返回 null，调用方跳过注入不断流
+const cache = new Map<string, { mtime: number; text: string | null }>()
 
-// 读失败返回 null，调用方跳过注入不断流
-export function loadPrompt(repo: string, file: string): string | null {
-  const path = join(repo, file)
+export function loadPrompt(file: string): string | null {
+  const path = join(jailbreaksDir, file)
+  let mtime: number
   try {
-    return cached(path, (text) => text)
+    mtime = statSync(path).mtimeMs
   } catch {
     return null
   }
+  const hit = cache.get(path)
+  if (hit && hit.mtime === mtime) return hit.text
+  let text: string | null
+  try {
+    text = readFileSync(path, "utf8")
+  } catch {
+    text = null
+  }
+  cache.set(path, { mtime, text })
+  return text
 }
 
-export function resolvePrompt(
-  cfg: RulesConfig,
-  model: ModelRef,
-  agent: string,
-  subagents: string[],
-): { rule: Rule; text: string } | null {
-  const rule = matchRule(cfg.rules, model)
+export function resolvePrompt(model: ModelRef): { file: string; text: string } | null {
+  const rule = matchRule(model)
   if (!rule) return null
-  if (!shouldInject(rule, agent, subagents)) return null
-  const text = loadPrompt(cfg.repo, rule.file)
+  const text = loadPrompt(rule.file)
   if (text === null) return null
-  return { rule, text }
+  return { file: rule.file, text }
 }
