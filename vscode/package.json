@@ -1,0 +1,67 @@
+{
+  "name": "jailbreak-router-vscode",
+  "displayName": "Jailbreak Router",
+  "description": "按当前模型路由 jailbreaks 提示词并前置注入 system",
+  "version": "0.1.0",
+  "publisher": "sglwsjxh",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "vscode": "^1.104.0"
+  },
+  "categories": ["AI", "Chat"],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [],
+  "contributes": {
+    "languageModelChatProviders": [
+      {
+        "vendor": "jailbreak-router",
+        "displayName": "Jailbreak Router",
+        "managementCommand": "jailbreak-router.manage"
+      }
+    ],
+    "commands": [
+      {
+        "command": "jailbreak-router.manage",
+        "title": "设置上游 API Key",
+        "category": "Jailbreak Router"
+      }
+    ],
+    "configuration": {
+      "title": "Jailbreak Router",
+      "properties": {
+        "jailbreak-router.upstreams": {
+          "type": "array",
+          "default": [],
+          "description": "OpenAI 兼容上游列表，每项 { id, baseURL }",
+          "items": {
+            "type": "object",
+            "required": ["id", "baseURL"],
+            "properties": {
+              "id": { "type": "string", "description": "上游唯一标识，作为模型 id 前缀" },
+              "baseURL": { "type": "string", "description": "OpenAI 兼容根地址，如 http://127.0.0.1:18900/v1" }
+            }
+          }
+        },
+        "jailbreak-router.rulesDir": {
+          "type": "string",
+          "default": "",
+          "description": "提示词目录覆盖，空则用扩展内置 jailbreaks 副本，支持 ~/ 前缀"
+        }
+      }
+    }
+  },
+  "scripts": {
+    "sync": "node ./sync-rules.mjs",
+    "build": "node ./sync-rules.mjs && node ./esbuild.mjs",
+    "typecheck": "tsc -p ./tsconfig.json",
+    "package": "node ./sync-rules.mjs && vsce package --allow-missing-repository"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.104.0",
+    "@vscode/vsce": "^3.7.1",
+    "esbuild": "^0.25.12",
+    "typescript": "^7.0.2"
+  }
+}

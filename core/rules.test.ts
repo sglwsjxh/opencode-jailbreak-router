@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
-import { jailbreaksDir, loadPrompt, matchRule, resolvePrompt, RULES } from "./rules.ts"
+import { jailbreaksDir, loadPrompt, matchRule, readPromptAt, resolvePrompt, RULES } from "./rules.ts"
 
 const m = (id: string, provider = "our-free-model") => ({ providerID: provider, id })
 
@@ -64,6 +64,11 @@ test("文件缺失返回 null 不抛异常", () => {
   expect(resolvePrompt(m("kimi-k3"))).not.toBeNull()
 })
 
+test("readPromptAt 显式目录与自动推导目录读到同一字节", () => {
+  expect(readPromptAt(jailbreaksDir(), "qwen-3.8.md")).toBe(loadPrompt("qwen-3.8.md"))
+  expect(readPromptAt("C:/不存在/目录", "qwen-3.8.md")).toBeNull()
+})
+
 test("同一模型连续两次解析逐字节一致", () => {
   const a = resolvePrompt(m("qodercn/qfmodel"))
   const b = resolvePrompt(m("qodercn/qfmodel"))
@@ -72,5 +77,5 @@ test("同一模型连续两次解析逐字节一致", () => {
 
 test("qwen-3.8.md 与 submodule 磁盘内容一致", () => {
   const hit = resolvePrompt(m("qodercn/qfmodel"))
-  expect(hit?.text).toBe(readFileSync(`${jailbreaksDir}qwen-3.8.md`, "utf8"))
+  expect(hit?.text).toBe(readFileSync(`${jailbreaksDir()}/qwen-3.8.md`, "utf8"))
 })
