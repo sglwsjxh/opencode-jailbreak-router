@@ -16,7 +16,7 @@
 ## 布局
 
 ```text
-core/        共享内核：RULES、matchRule（最长命中优先）、mtime 缓存读取
+core/        共享内核：RULES、matchRule（按认领顺序首条命中）、mtime 缓存读取
 opencode/    opencode 插件适配器（index.ts）
 vscode/      VS Code 扩展适配器（src/，esbuild 打包）
 jailbreaks/  提示词集合，git submodule
@@ -77,7 +77,7 @@ API Key 存 VS Code SecretStorage。命令面板执行 **Jailbreak Router: 设�
 
 ## 自定义规则
 
-改 `core/rules.ts` 的 `RULES` 数组：`pattern` 是对 `providerID/modelID`（opencode）或裸 model id（VS Code）做的大小写不敏感正则，最长命中（最具体）者胜；`file` 是 jailbreaks 子模块内的文件名。`bun test` 会检查每条规则的目标文件存在
+改 `core/rules.ts` 的 `RULES` 数组：`pattern` 是对 `providerID/modelID`（opencode）或裸 model id（VS Code）做的大小写不敏感正则；数组顺序即认领顺序，第一条命中即领走。行按族分组，窄版本行在前、每族以宽兜底行收尾——有提示词文件的族永远有注入，未知的未来版本回落到该族最新的已知提示词；无提示词来源的族（如 MiniMax）不设行、不注入。新窄行若排在族兜底行之后则永不生效。`file` 是 jailbreaks 子模块内的文件名。`bun test` 会检查每条规则的目标文件存在
 
 ## 开发
 

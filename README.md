@@ -16,7 +16,7 @@ The only injection criterion is the model id, matched by regex against the built
 ## Layout
 
 ```text
-core/        shared kernel: RULES, matchRule (longest-hit wins), mtime-cached prompt loading
+core/        shared kernel: RULES, matchRule (first match in claim order wins), mtime-cached prompt loading
 opencode/    opencode plugin adapter (index.ts)
 vscode/      VS Code extension adapter (src/, esbuild bundle)
 jailbreaks/  prompt collection, git submodule
@@ -77,7 +77,7 @@ Optional `jailbreak-router.rulesDir` overrides the prompt directory (bundled `ja
 
 ## Customizing rules
 
-Edit the `RULES` array in `core/rules.ts`: `pattern` is a case-insensitive regex tested against `providerID/modelID` (opencode) or the bare model id (VS Code), the most specific match (longest hit) wins; `file` is a filename in the jailbreaks submodule. `bun test` checks every rule target exists
+Edit the `RULES` array in `core/rules.ts`: `pattern` is a case-insensitive regex tested against `providerID/modelID` (opencode) or the bare model id (VS Code); array order is claim order, the first matching row wins. Rows are grouped by family with narrow version rows before the broad fallback row that closes each family — every family with a prompt file always injects something, an unknown future version falls back to the newest known prompt of its family; families with no prompt source (e.g. MiniMax) get no row and no injection. A new narrow row appended after its family fallback never fires. `file` is a filename in the jailbreaks submodule. `bun test` checks every rule target exists
 
 ## Development
 

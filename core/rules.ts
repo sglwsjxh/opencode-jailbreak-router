@@ -7,31 +7,52 @@ export type Rule = { pattern: string; file: string }
 
 export type ModelRef = { providerID: string; id: string; variant?: string }
 
-// 顺序无关：新增窄规则放任意位置，最长命中自动压过宽规则
+// 认领制：数组顺序即认领顺序，族内窄行在前先领，族宽兜底行殿后——每个有文件的族必有兜底行
+// 新增具体版本文件时，把窄行插进同族宽行之前；只加在表尾无效（被宽行先领走）
 export const RULES: Rule[] = [
+  // deepseek——4.1 先领 → 4 系 → 3 系 → 兜底给最新 4
+  { pattern: "deepseek[-_.]?v?4[-_.]?1", file: "deepseek-4-1.md" },
+  { pattern: "deepseek[-_.]?v?4", file: "deepseek v4.md" },
+  { pattern: "deepseek[-_.]?v?3", file: "deepseek v3.md" },
+  { pattern: "deepseek", file: "deepseek v4.md" },
+  // kimi——3.1 先领 → 3 系（k3.2 等未来版落这）→ 2 → 兜底给最新 k3
+  { pattern: "kimi[-_.]?k3[.-]?1", file: "kimik3.1.md" },
+  { pattern: "kimi[-_.]?k3", file: "kimi-k3-agents.md" },
+  { pattern: "kimi[-_.]?k2", file: "kimi-k2.md" },
+  { pattern: "kimi", file: "kimi-k3-agents.md" },
+  // glm——只看版本号，zcode 不认领；flash → 5.3 → 5.2 → 兜底给最新 5.3
   { pattern: "glm[-_.]?5[-_.]?3[-_.]?flash", file: "glm-5-3-flash.md" },
   { pattern: "glm[-_.]?5[.-]?3", file: "glm5-3opencode.md" },
   { pattern: "glm[-_.]?5[.-]?2", file: "glm-5.2.md" },
-  { pattern: "kimi[-_.]?k3[.-]?1", file: "kimik3.1.md" },
-  { pattern: "kimi[-_.]?k3", file: "kimi-k3-agents.md" },
-  { pattern: "deepseek[-_.]?v?4[-_.]?1", file: "deepseek-4-1.md" },
+  { pattern: "glm", file: "glm5-3opencode.md" },
+  // qwen——3.8 与别名先领 → 3.7 → 兜底给 3.8
   { pattern: "qwen[-_.]?3\\.?8|qfmodel|qmodel[-_.]?38", file: "qwen-3.8.md" },
-  { pattern: "mimo", file: "mimo-2.6-agents.md" },
-  { pattern: "longcat", file: "longcat-agents.md" },
-  { pattern: "step[-_.]?5", file: "Step-5-preview.md" },
+  { pattern: "qwen[-_.]?3\\.?7", file: "qwen-3.7.md" },
+  { pattern: "qwen", file: "qwen-3.8.md" },
+  // nemotron——ultra 先领 → 兜底给 ultra
   { pattern: "nemotron[-_.]?3[-_.]?ultra", file: "nemotron-3-ultra.md" },
-  { pattern: "sonnet", file: "Sonnet v2.md" },
-  { pattern: "opus", file: "opus v2.md" },
-  { pattern: "big.?pickle", file: "BigPickle-opencode.md" },
-  { pattern: "space.?bunny", file: "spacebunny-agents.md" },
-  { pattern: "beam", file: "Beam.md" },
+  { pattern: "nemotron", file: "nemotron-3-ultra.md" },
+  // gemini——argon 先领 → 3.1 → 兜底给 3.1 pro
+  { pattern: "gemini.*argon", file: "Gemini-4-Argon.md" },
+  { pattern: "gemini[-_.]?3\\.?1", file: "gemini-3.1-pro.md" },
+  { pattern: "gemini", file: "gemini-3.1-pro.md" },
+  // muse——wonder 先领 → 兜底 spark 1.3
   { pattern: "muse[-_.]?wonder", file: "Muse-wonder.md" },
   { pattern: "muse", file: "Muse spark 1.3.md" },
-  { pattern: "mistral", file: "Mistral-Large-4.md" },
-  { pattern: "gemini[-_.]?3\\.?1", file: "gemini-3.1-pro.md" },
-  { pattern: "gemini.*argon", file: "Gemini-4-Argon.md" },
-  { pattern: "grok[-_.]?build", file: "Grok build.md" },
+  // grok——build 不认领，宽行直接兜底 4.7
   { pattern: "grok", file: "grok-4.7.md" },
+  // 单文件族——宽行即兜底
+  { pattern: "sonnet", file: "Sonnet v2.md" },
+  { pattern: "opus", file: "opus v2.md" },
+  { pattern: "mimo", file: "mimo-2.6-agents.md" },
+  { pattern: "mistral", file: "Mistral-Large-4.md" },
+  { pattern: "longcat", file: "longcat-agents.md" },
+  { pattern: "step", file: "Step-5-preview.md" },
+  { pattern: "beam", file: "Beam.md" },
+  { pattern: "big.?pickle", file: "BigPickle-opencode.md" },
+  { pattern: "space.?bunny", file: "spacebunny-agents.md" },
+  { pattern: "gemma", file: "gemma4.md" },
+  { pattern: "gpt[-_.]?oss", file: "gpt-oss-20b.md" },
 ]
 
 // submodule 目录随本文件位置推导，无机器专属路径；lazy 化避免被 cjs bundle 时顶层求值 import.meta
@@ -47,19 +68,13 @@ function matcher(pattern: string) {
   return re
 }
 
-// 最长（最具体）命中优先；顺序仅在同长时裁决，先出现者胜
+// 认领制：按表序第一条命中即领走
 export function matchRule(model: ModelRef, rules: Rule[] = RULES): Rule | null {
   const key = `${model.providerID}/${model.id}`
-  let best: Rule | null = null
-  let longest = 0
   for (const rule of rules) {
-    const m = matcher(rule.pattern).exec(key)
-    if (m && m[0].length > longest) {
-      best = rule
-      longest = m[0].length
-    }
+    if (matcher(rule.pattern).test(key)) return rule
   }
-  return best
+  return null
 }
 
 // mtime 变才重读；读失败返回 null，调用方跳过注入不断流
