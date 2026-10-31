@@ -12,6 +12,8 @@ export const RULES: Rule[] = [
   { pattern: "glm[-_.]?5[-_.]?3[-_.]?flash", file: "glm-5-3-flash.md" },
   { pattern: "glm[-_.]?5[.-]?3", file: "glm5-3opencode.md" },
   { pattern: "glm[-_.]?5[.-]?2", file: "glm-5.2.md" },
+  // k3.1 须排在 k3 前，否则被宽模式吞掉
+  { pattern: "kimi[-_.]?k3[.-]?1", file: "kimik3.1.md" },
   { pattern: "kimi[-_.]?k3", file: "kimi-k3-agents.md" },
   { pattern: "deepseek[-_.]?v?4[-_.]?1", file: "deepseek-4-1.md" },
   { pattern: "qwen[-_.]?3\\.?8|qfmodel|qmodel[-_.]?38", file: "qwen-3.8.md" },

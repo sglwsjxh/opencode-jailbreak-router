@@ -25,6 +25,12 @@ test("deepseek-v4-1 命中，v3 不误命中", () => {
   expect(matchRule(m("deepseek-v3", "opencode"))).toBeNull()
 })
 
+test("k3.1 命中专属文件，k3 不误伤", () => {
+  expect(matchRule(m("raccoon/sn-kimi-k3.1"))?.file).toBe("kimik3.1.md")
+  expect(matchRule(m("trae/kimi-k3.1"))?.file).toBe("kimik3.1.md")
+  expect(matchRule(m("raccoon/sn-kimi-k3"))?.file).toBe("kimi-k3-agents.md")
+})
+
 test("大小写不敏感", () => {
   expect(matchRule(m("ZhipuAI/GLM-5.3-Flash", "modelscope"))?.file).toBe("glm-5-3-flash.md")
 })
