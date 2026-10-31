@@ -1,0 +1,13 @@
+# npm
+node_modules/
+*.lock
+
+# build
+build/
+dist/
+
+# temp
+tmp/
+temp/
+*.tmp
+*.bak
