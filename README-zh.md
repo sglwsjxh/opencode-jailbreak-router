@@ -31,7 +31,7 @@ git submodule update --init jailbreaks
 
 ## 自定义规则
 
-改 `rules.ts` 里的 `RULES` 数组：`pattern` 对 `providerID/modelID` 拼接串做大小写不敏感正则匹配，数组顺序即优先级，第一条命中生效；`file` 是 jailbreaks 子模块内的文件名。规则改动需重启 opencode 生效；提示词文件内容更新走 mtime 缓存，免重启即时生效
+改 `rules.ts` 里的 `RULES` 数组：`pattern` 对 `providerID/modelID` 拼接串做大小写不敏感正则匹配，最具体（最长）命中优先，窄规则不会被宽规则按位置抢先；`file` 是 jailbreaks 子模块内的文件名。规则改动需重启 opencode 生效；提示词文件内容更新走 mtime 缓存，免重启即时生效
 
 ## 开发
 

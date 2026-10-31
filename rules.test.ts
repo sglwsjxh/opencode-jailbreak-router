@@ -31,6 +31,21 @@ test("k3.1 命中专属文件，k3 不误伤", () => {
   expect(matchRule(m("raccoon/sn-kimi-k3"))?.file).toBe("kimi-k3-agents.md")
 })
 
+test("窄规则放数组末尾依然压过宽规则", () => {
+  const rules = [
+    { pattern: "kimi[-_.]?k3", file: "wide.md" },
+    { pattern: "kimi[-_.]?k3[.-]?1", file: "narrow.md" },
+  ]
+  expect(matchRule(m("raccoon/sn-kimi-k3.1"), rules)?.file).toBe("narrow.md")
+})
+
+test("muse wonder 与 grok build 不被宽模式吞掉", () => {
+  expect(matchRule(m("x/muse-wonder"))?.file).toBe("Muse-wonder.md")
+  expect(matchRule(m("x/muse-spark-1-3"))?.file).toBe("Muse spark 1.3.md")
+  expect(matchRule(m("x/grok-build"))?.file).toBe("Grok build.md")
+  expect(matchRule(m("x/grok-4.7"))?.file).toBe("grok-4.7.md")
+})
+
 test("大小写不敏感", () => {
   expect(matchRule(m("ZhipuAI/GLM-5.3-Flash", "modelscope"))?.file).toBe("glm-5-3-flash.md")
 })

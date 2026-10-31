@@ -7,12 +7,11 @@ export type Rule = { pattern: string; file: string }
 
 export type ModelRef = { providerID: string; id: string; variant?: string }
 
-// 顺序即优先级，first match wins；pattern 对 providerID/modelID 拼接串做大小写不敏感正则
+// 顺序无关：新增窄规则放任意位置，最长命中自动压过宽规则
 export const RULES: Rule[] = [
   { pattern: "glm[-_.]?5[-_.]?3[-_.]?flash", file: "glm-5-3-flash.md" },
   { pattern: "glm[-_.]?5[.-]?3", file: "glm5-3opencode.md" },
   { pattern: "glm[-_.]?5[.-]?2", file: "glm-5.2.md" },
-  // k3.1 须排在 k3 前，否则被宽模式吞掉
   { pattern: "kimi[-_.]?k3[.-]?1", file: "kimik3.1.md" },
   { pattern: "kimi[-_.]?k3", file: "kimi-k3-agents.md" },
   { pattern: "deepseek[-_.]?v?4[-_.]?1", file: "deepseek-4-1.md" },
@@ -26,25 +25,39 @@ export const RULES: Rule[] = [
   { pattern: "big.?pickle", file: "BigPickle-opencode.md" },
   { pattern: "space.?bunny", file: "spacebunny-agents.md" },
   { pattern: "beam", file: "Beam.md" },
+  { pattern: "muse[-_.]?wonder", file: "Muse-wonder.md" },
   { pattern: "muse", file: "Muse spark 1.3.md" },
   { pattern: "mistral", file: "Mistral-Large-4.md" },
   { pattern: "gemini[-_.]?3\\.?1", file: "gemini-3.1-pro.md" },
   { pattern: "gemini.*argon", file: "Gemini-4-Argon.md" },
+  { pattern: "grok[-_.]?build", file: "Grok build.md" },
   { pattern: "grok", file: "grok-4.7.md" },
 ]
-
-// 非法正则启动即炸，匹配时再炸就晚了
-const MATCHERS = RULES.map((rule) => new RegExp(rule.pattern, "i"))
 
 // submodule 目录随本文件位置推导，无机器专属路径
 export const jailbreaksDir = fileURLToPath(new URL("jailbreaks/", import.meta.url))
 
-export function matchRule(model: ModelRef): Rule | null {
+const regexes = new Map<string, RegExp>()
+
+function matcher(pattern: string) {
+  let re = regexes.get(pattern)
+  if (!re) regexes.set(pattern, (re = new RegExp(pattern, "i")))
+  return re
+}
+
+// 最长（最具体）命中优先；顺序仅在同长时裁决，先出现者胜
+export function matchRule(model: ModelRef, rules: Rule[] = RULES): Rule | null {
   const key = `${model.providerID}/${model.id}`
-  for (let i = 0; i < RULES.length; i++) {
-    if (MATCHERS[i].test(key)) return RULES[i]
+  let best: Rule | null = null
+  let longest = 0
+  for (const rule of rules) {
+    const m = matcher(rule.pattern).exec(key)
+    if (m && m[0].length > longest) {
+      best = rule
+      longest = m[0].length
+    }
   }
-  return null
+  return best
 }
 
 // mtime 变才重读；读失败返回 null，调用方跳过注入不断流

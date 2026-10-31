@@ -31,7 +31,7 @@ To follow upstream later: `git submodule update --remote jailbreaks`
 
 ## Customizing rules
 
-Edit the `RULES` array in `rules.ts`: `pattern` is a case-insensitive regex tested against the `providerID/modelID` string, array order is priority, first match wins; `file` is a filename in the jailbreaks submodule. Rule edits need an opencode restart to take effect; prompt file content changes are picked up live via mtime cache
+Edit the `RULES` array in `rules.ts`: `pattern` is a case-insensitive regex tested against the `providerID/modelID` string, the most specific match (longest hit) wins so a narrow rule never gets swallowed by a broad one regardless of position; `file` is a filename in the jailbreaks submodule. Rule edits need an opencode restart to take effect; prompt file content changes are picked up live via mtime cache
 
 ## Development
 
