@@ -8,7 +8,7 @@
 
 An opencode V2 server plugin that routes jailbreaks prompts by current model and prepends them to the system prompt. Before each model request, the plugin matches `providerID/modelID` against the built-in rules table and inserts the matched prompt file at the head of the system array, ahead of global and project `AGENTS.md`
 
-Prompt content comes from [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks), pulled in as a git submodule under `jailbreaks/`
+Prompt content comes from [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks), pulled in as a git submodule under `jailbreaks/`. Upstream organizes prompts into vendor subdirectories; rule `file` values are plain basenames resolved through a recursive basename index, so directory moves upstream never break a rule
 
 ## Install
 
@@ -35,6 +35,7 @@ To follow upstream later: `git submodule update --remote jailbreaks`
 - Any session sharing the matched model gets injected, primary sessions and subagents alike
 - Injection affects only the outgoing request, never persisted history; text is byte-stable per model, prefix cache stays warm
 - Missing submodule content, unmatched model, unreadable prompt file: silently skipped, request never interrupted
+- The basename index is built once per process; after any submodule content update — new files, directory moves, renames — restart opencode to re-resolve paths
 - No compaction / title / generate hooks registered, auxiliary requests are not injected
 
 ## Customizing rules
@@ -61,4 +62,4 @@ bun run typecheck # tsc --noEmit
 
 - Relies on `ctx.session.hook("context")`, marked experimental in opencode docs; re-verify after upgrading opencode
 - No logging by design: failures are silent, debug by running `bun test` first (it checks every rule target exists and hits resolve)
-- After `git submodule update --remote`, an upstream rename can break a rule's `file`; `bun test` catches this
+- After `git submodule update --remote`, an upstream basename rename can break a rule's `file`; `bun test` catches this

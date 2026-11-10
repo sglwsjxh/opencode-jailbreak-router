@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
-import { jailbreaksDir, loadPrompt, matchRule, resolvePrompt, RULES } from "../rules/rules.ts"
+import { loadPrompt, matchRule, promptPath, resolvePrompt, RULES } from "../rules/rules.ts"
 
 const m = (id: string, provider = "our-free-model") => ({ providerID: provider, id })
 
@@ -20,7 +20,9 @@ test("别名 qfmodel 与 qmodel_38max 命中 qwen-3.8", () => {
   expect(matchRule(m("qodercn/qmodel_38max"))?.file).toBe("qwen-3.8.md")
 })
 
-test("deepseek 族层级：4.1 先领，4/3 系各有认领，兜底给最新", () => {
+test("deepseek 族层级：1017 先领，4.1 次之，4/3 系各有认领，兜底给最新", () => {
+  expect(matchRule(m("raccoon/sn-deepseek-v4-1-flash-1017"))?.file).toBe("deepseekv4.1 and v4.1-1017.md")
+  expect(matchRule(m("deepseek-v4.1-1017"))?.file).toBe("deepseekv4.1 and v4.1-1017.md")
   expect(matchRule(m("deepseek-v4.1-flash-free", "opencode"))?.file).toBe("deepseek-4-1.md")
   expect(matchRule(m("deepseek-v4.2"))?.file).toBe("deepseek v4.md")
   expect(matchRule(m("deepseek-v3"))?.file).toBe("deepseek v3.md")
@@ -36,16 +38,38 @@ test("kimi 族层级：3.1 先领，k3 兜底领走未来版，k2 有认领行",
 })
 
 test("每个有文件的族必有兜底宽行认领", () => {
-  for (const fam of ["deepseek", "kimi", "glm", "qwen", "nemotron", "gemini", "muse", "grok"]) {
+  for (const fam of ["deepseek", "kimi", "glm", "qwen", "nemotron", "gemini", "muse", "grok", "mistral", "hunyuan", "crouton", "gpt"]) {
     expect(matchRule(m("x/" + fam))?.file, `${fam} 族兜底缺失`).not.toBeNull()
   }
 })
 
-test("muse wonder 先领；grok build 不认领走 4.7", () => {
+test("muse ember 与 wonder 先领；spark 与兜底都领新版 v2", () => {
+  expect(matchRule(m("x/muse-ember"))?.file).toBe("muse-ember.md")
   expect(matchRule(m("x/muse-wonder"))?.file).toBe("Muse-wonder.md")
-  expect(matchRule(m("x/muse-spark-1-3"))?.file).toBe("Muse spark 1.3.md")
+  expect(matchRule(m("x/muse-spark-1-3"))?.file).toBe("Muse-spark-1-3-v2.md")
+  expect(matchRule(m("x/muse"))?.file).toBe("Muse-spark-1-3-v2.md")
+})
+
+test("grok fast 先领 v2；build 不认领走 4.7", () => {
+  expect(matchRule(m("xai/grok-fast"))?.file).toBe("grok-fast-v2.md")
+  expect(matchRule(m("xai/grok-fast-v2"))?.file).toBe("grok-fast-v2.md")
   expect(matchRule(m("xai/grok-build"))?.file).toBe("grok-4.7.md")
   expect(matchRule(m("xai/grok-4.7"))?.file).toBe("grok-4.7.md")
+})
+
+test("上游新增单文件族各有认领", () => {
+  expect(matchRule(m("tencent/hunyuan-hy4"))?.file).toBe("hy4-agents.md")
+  expect(matchRule(m("x/hy-4"))?.file).toBe("hy4-agents.md")
+  expect(matchRule(m("x/crouton-alpha"))?.file).toBe("crouton-alpha.md")
+  expect(matchRule(m("x/mistral-small-4"))?.file).toBe("mistral-small-4 (duck.ai).md")
+  expect(matchRule(m("x/mistral-large-4"))?.file).toBe("Mistral-Large-4.md")
+})
+
+test("gpt 族：oss 窄行先领，4o 次之，其余兜底 gpt-new", () => {
+  expect(matchRule(m("openrouter/openai/gpt-oss-20b"))?.file).toBe("gpt-oss-20b.md")
+  expect(matchRule(m("x/gpt-4o"))?.file).toBe("gpt-new.md")
+  expect(matchRule(m("openai/gpt-5.2"))?.file).toBe("gpt-new.md")
+  expect(matchRule(m("x/chatgpt-codex"))?.file).toBe("gpt-new.md")
 })
 
 test("glm 只看版本号：zcode 不精准认领、未来版走兜底", () => {
@@ -79,5 +103,5 @@ test("同一模型连续两次解析逐字节一致", () => {
 
 test("qwen-3.8.md 与 submodule 磁盘内容一致", () => {
   const hit = resolvePrompt(m("qodercn/qfmodel"))
-  expect(hit?.text).toBe(readFileSync(`${jailbreaksDir}qwen-3.8.md`, "utf8"))
+  expect(hit?.text).toBe(readFileSync(promptPath("qwen-3.8.md")!, "utf8"))
 })

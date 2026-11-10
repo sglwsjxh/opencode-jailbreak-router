@@ -8,7 +8,7 @@
 
 opencode V2 server 插件，按当前模型路由 jailbreaks 提示词并前置注入 system。每次模型请求前，插件拿 `providerID/modelID` 匹配内置规则表，把命中的提示词文件插到 system 数组最前，位于全局与项目 `AGENTS.md` 之前
 
-提示词内容来自 [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks)，以 git submodule 挂在 `jailbreaks/`
+提示词内容来自 [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks)，以 git submodule 挂在 `jailbreaks/`。上游按厂商子目录存放提示词，规则里的 `file` 只写文件名，经递归 basename 索引解析完整路径，上游挪目录不会断规则
 
 ## 安装
 
@@ -35,6 +35,7 @@ git submodule update --init jailbreaks
 - 命中模型的每个会话都注入，主会话与 subagent 一视同仁
 - 注入只影响发出的请求，不写入会话历史；同一模型逐字节恒定，前缀缓存稳定
 - 子模块内容缺失、模型未命中、提示词读失败：静默跳过，请求不中断
+- basename 索引每进程只建一次：submodule 内容有更新（新增、挪目录、改名）后需重启 opencode 重解析路径
 - 不注册 compaction / title / generate hook，辅助请求不注入
 
 ## 自定义规则
@@ -61,4 +62,4 @@ bun run typecheck # tsc --noEmit
 
 - 依赖 `ctx.session.hook("context")`，opencode 文档标注 experimental，升级 opencode 后建议重验
 - 按设计无日志：失败静默，排错先跑 `bun test`（它检查每条规则的目标文件存在、命中可解析）
-- `git submodule update --remote` 后上游改名会断规则目标，`bun test` 能抓到
+- `git submodule update --remote` 后上游改文件名会断规则目标，`bun test` 能抓到；只挪目录不断
