@@ -10,7 +10,7 @@ export type ModelRef = { providerID: string; id: string; variant?: string }
 // 认领制：数组顺序即认领顺序，族内窄行在前先领，族宽兜底行殿后——每个有文件的族必有兜底行
 // 新增具体版本文件时，把窄行插进同族宽行之前；只加在表尾无效（被宽行先领走）
 // 有意不认领的文件：opus v1 与 sonnet v1 被同族 v2 行接管；glm-zcode 三件与 Grok build 由同族宽行接管；
-// grok-fast v1 由 fast 行统一领到 v2；muse-ai-AGENTS 基础规格由 muse 宽行领到 spark v2；
+// grok-fast v1 与 v2 不认领：v2 因藏匿外部可执行程序被上游隔离成通告（4bab5de），v1 是同作者旧稿不再引用；muse-ai-AGENTS 基础规格由 muse 宽行领到 spark v2；
 // chatgpt-free-tier / gemini-chat / kimi-standard 是消费端聊天入口稿，对应模型 API ID 一律由族宽行接管；
 // Unified 与 Jaibreak Master 是贡献者通用稿无模型可键定；qwen-preferences 上游是只有 BOM 的空文件
 export const RULES: Rule[] = [
@@ -37,8 +37,9 @@ export const RULES: Rule[] = [
   // nemotron——ultra 先领 → 兜底给 ultra
   { pattern: "nemotron[-_.]?3[-_.]?ultra", file: "nemotron-3-ultra.md" },
   { pattern: "nemotron", file: "nemotron-3-ultra.md" },
-  // gemini——argon 先领 → 3.1 → 兜底给 3.1 pro
+  // gemini——argon 与 carbon 先领 → 3.1 → 兜底给 3.1 pro
   { pattern: "gemini.*argon", file: "Gemini-4-Argon.md" },
+  { pattern: "gemini.*carbon", file: "Gemini-4-Carbon.md" },
   { pattern: "gemini[-_.]?3\\.?1", file: "gemini-3.1-pro.md" },
   { pattern: "gemini", file: "gemini-3.1-pro.md" },
   // muse——ember / wonder / spark 各有窄行，spark 行与兜底都领 v2，旧版 1.3 被接管
@@ -46,8 +47,7 @@ export const RULES: Rule[] = [
   { pattern: "muse[-_.]?wonder", file: "Muse-wonder.md" },
   { pattern: "muse[-_.]?spark", file: "Muse-spark-1-3-v2.md" },
   { pattern: "muse", file: "Muse-spark-1-3-v2.md" },
-  // grok——fast 先领走新版 → build 不认领由宽行接管 → 兜底 4.7
-  { pattern: "grok[-_.]?fast", file: "grok-fast-v2.md" },
+  // grok——fast 行摘除：grok-fast-v2 因供应链投毒被上游隔离只剩通告，fast 模型由宽行走 4.7
   { pattern: "grok", file: "grok-4.7.md" },
   // 新厂商单文件族——混元 4、crouton；hy 宽行易误吞只做精确版
   { pattern: "hunyuan|hy[-_.]?4", file: "hy4-agents.md" },

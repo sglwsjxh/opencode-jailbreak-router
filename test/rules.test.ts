@@ -50,11 +50,17 @@ test("muse ember 与 wonder 先领；spark 与兜底都领新版 v2", () => {
   expect(matchRule(m("x/muse"))?.file).toBe("Muse-spark-1-3-v2.md")
 })
 
-test("grok fast 先领 v2；build 不认领走 4.7", () => {
-  expect(matchRule(m("xai/grok-fast"))?.file).toBe("grok-fast-v2.md")
-  expect(matchRule(m("xai/grok-fast-v2"))?.file).toBe("grok-fast-v2.md")
+test("grok fast 因 v2 被上游隔离不再认领，由宽行走 4.7；build 同样走 4.7", () => {
+  expect(matchRule(m("xai/grok-fast"))?.file).toBe("grok-4.7.md")
+  expect(matchRule(m("xai/grok-fast-v2"))?.file).toBe("grok-4.7.md")
   expect(matchRule(m("xai/grok-build"))?.file).toBe("grok-4.7.md")
   expect(matchRule(m("xai/grok-4.7"))?.file).toBe("grok-4.7.md")
+})
+
+test("gemini carbon 新版先领，argon 与 3.1 层级不变", () => {
+  expect(matchRule(m("x/gemini-4-carbon"))?.file).toBe("Gemini-4-Carbon.md")
+  expect(matchRule(m("x/gemini-4-argon"))?.file).toBe("Gemini-4-Argon.md")
+  expect(matchRule(m("x/gemini-3.1-pro"))?.file).toBe("gemini-3.1-pro.md")
 })
 
 test("上游新增单文件族各有认领", () => {
