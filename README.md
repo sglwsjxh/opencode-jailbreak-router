@@ -6,7 +6,7 @@
   <a href="README-zh.md">简体中文</a>
 </p>
 
-An opencode V2 server plugin that routes jailbreaks prompts by current model and prepends them to the system prompt. Before each model request, the plugin matches `providerID/modelID` against the built-in rules table and inserts the matched prompt file at the head of the system array, ahead of global and project `AGENTS.md`
+A jailbreak prompt-injection plugin for opencode that injects different prompts based on the model. Before each model request, the plugin matches `providerID/modelID` against the built-in rules table and inserts the matched prompt file at the head of the system array, ahead of global and project `AGENTS.md`
 
 Prompt content comes from [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks), pulled in as a git submodule under `jailbreaks/`. Upstream organizes prompts into vendor subdirectories; rule `file` values are plain basenames resolved through a recursive basename index, so directory moves upstream never break a rule
 

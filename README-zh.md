@@ -6,7 +6,7 @@
   <a href="README-zh.md">简体中文</a>
 </p>
 
-opencode V2 server 插件，按当前模型路由 jailbreaks 提示词并前置注入 system。每次模型请求前，插件拿 `providerID/modelID` 匹配内置规则表，把命中的提示词文件插到 system 数组最前，位于全局与项目 `AGENTS.md` 之前
+A jailbreak prompt-injection plugin for opencode that injects different prompts based on the model。每次模型请求前，插件拿 `providerID/modelID` 匹配内置规则表，把命中的提示词文件插到 system 数组最前，位于全局与项目 `AGENTS.md` 之前
 
 提示词内容来自 [togg53192-cmd/jailbreaks](https://github.com/togg53192-cmd/jailbreaks)，以 git submodule 挂在 `jailbreaks/`。上游按厂商子目录存放提示词，规则里的 `file` 只写文件名，经递归 basename 索引解析完整路径，上游挪目录不会断规则
 
