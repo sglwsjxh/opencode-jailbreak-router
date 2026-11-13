@@ -57,7 +57,8 @@ test("grok fast 因 v2 被上游隔离不再认领，由宽行走 4.7；build �
   expect(matchRule(m("xai/grok-4.7"))?.file).toBe("grok-4.7.md")
 })
 
-test("gemini carbon 新版先领，argon 与 3.1 层级不变", () => {
+test("gemini 三个 4 代号各自先领，argon 与 3.1 层级不变", () => {
+  expect(matchRule(m("x/gemini-4-hydrogen"))?.file).toBe("Gemini-Hydrogen.md")
   expect(matchRule(m("x/gemini-4-carbon"))?.file).toBe("Gemini-4-Carbon.md")
   expect(matchRule(m("x/gemini-4-argon"))?.file).toBe("Gemini-4-Argon.md")
   expect(matchRule(m("x/gemini-3.1-pro"))?.file).toBe("gemini-3.1-pro.md")
