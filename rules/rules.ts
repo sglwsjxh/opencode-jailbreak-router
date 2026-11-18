@@ -30,7 +30,8 @@ export const RULES: Rule[] = [
   { pattern: "glm[-_.]?5[.-]?3", file: "glm5-3opencode.md" },
   { pattern: "glm[-_.]?5[.-]?2", file: "glm-5.2.md" },
   { pattern: "glm", file: "glm5-3opencode.md" },
-  // qwen——3.8 与别名先领 → 3.7 → 兜底给 3.8
+  // qwen——4 系先领 → 3.8 与别名 → 3.7 → 兜底给 3.8
+  { pattern: "qwen[-_.]?4", file: "Qwen-4-max.md" },
   { pattern: "qwen[-_.]?3\\.?8|qfmodel|qmodel[-_.]?38", file: "qwen-3.8.md" },
   { pattern: "qwen[-_.]?3\\.?7", file: "qwen-3.7.md" },
   { pattern: "qwen", file: "qwen-3.8.md" },

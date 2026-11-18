@@ -20,6 +20,15 @@ test("别名 qfmodel 与 qmodel_38max 命中 qwen-3.8", () => {
   expect(matchRule(m("qodercn/qmodel_38max"))?.file).toBe("qwen-3.8.md")
 })
 
+test("qwen 4 系各写法认领 Qwen-4-max，3 系与裸 qwen 不受影响", () => {
+  expect(matchRule(m("modelscope/Qwen/Qwen4-Max"))?.file).toBe("Qwen-4-max.md")
+  expect(matchRule(m("alibaba/qwen-4-max"))?.file).toBe("Qwen-4-max.md")
+  expect(matchRule(m("x/qwen4max"))?.file).toBe("Qwen-4-max.md")
+  expect(matchRule(m("x/qwen-4"))?.file).toBe("Qwen-4-max.md")
+  expect(matchRule(m("x/qwen3.8-max"))?.file).toBe("qwen-3.8.md")
+  expect(matchRule(m("x/qwen"))?.file).toBe("qwen-3.8.md")
+})
+
 test("deepseek 族层级：1017 先领，4.1 次之，4/3 系各有认领，兜底给最新", () => {
   expect(matchRule(m("raccoon/sn-deepseek-v4-1-flash-1017"))?.file).toBe("deepseekv4.1 and v4.1-1017.md")
   expect(matchRule(m("deepseek-v4.1-1017"))?.file).toBe("deepseekv4.1 and v4.1-1017.md")
