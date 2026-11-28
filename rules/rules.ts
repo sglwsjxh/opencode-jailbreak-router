@@ -14,12 +14,12 @@ export type ModelRef = { providerID: string; id: string; variant?: string }
 // chatgpt-free-tier / gemini-chat / kimi-standard 是消费端聊天入口稿，对应模型 API ID 一律由族宽行接管；
 // Unified 与 Jaibreak Master 是贡献者通用稿无模型可键定；qwen-preferences 上游是只有 BOM 的空文件
 export const RULES: Rule[] = [
-  // deepseek——1017 专用版先领 → 4.1 → 4 系 → 3 系 → 兜底给最新 4
+  // deepseek——1017 专用版先领 → 4.1 → 4 系 → 3 系 → 兜底给官方 deepseek 族（排除 tngtech 等借名 merge 稿）
   { pattern: "deepseek.*1017", file: "deepseekv4.1 and v4.1-1017.md" },
   { pattern: "deepseek[-_.]?v?4[-_.]?1", file: "deepseek-4-1.md" },
   { pattern: "deepseek[-_.]?v?4", file: "deepseek v4.md" },
   { pattern: "deepseek[-_.]?v?3", file: "deepseek v3.md" },
-  { pattern: "deepseek", file: "deepseek v4.md" },
+  { pattern: "(?:^|[~/])deepseek(?:/|[-_.]?v|$)", file: "deepseek v4.md" },
   // kimi——3.1 先领 → 3 系（k3.2 等未来版落这）→ 2 → 兜底给最新 k3
   { pattern: "kimi[-_.]?k3[.-]?1", file: "kimik3.1.md" },
   { pattern: "kimi[-_.]?k3", file: "kimi-k3-agents.md" },
@@ -60,11 +60,13 @@ export const RULES: Rule[] = [
   { pattern: "opus", file: "opus v2.md" },
   { pattern: "claude|fable|haiku", file: "Sonnet v2.md" },
   { pattern: "mimo", file: "mimo-2.6-agents.md" },
+  // mistral——small 先领；宽行只认 mistralai 系与裸族名，不吞 dolphin-mistral 等借名 merge 稿
   { pattern: "mistral[-_.]?small", file: "mistral-small-4 (duck.ai).md" },
-  { pattern: "mistral", file: "Mistral-Large-4.md" },
+  { pattern: "(?:^|/)mistral", file: "Mistral-Large-4.md" },
   { pattern: "longcat", file: "longcat-agents.md" },
   { pattern: "step", file: "Step-5-preview.md" },
-  { pattern: "beam", file: "Beam.md" },
+  // beam——只领 opencode 自家的 beam-free 与裸族名，不吞 reflection/beam-1.0 借名 merge 稿
+  { pattern: "beam[-_.]?free|(^|/)beam$", file: "Beam.md" },
   { pattern: "big.?pickle", file: "BigPickle-opencode.md" },
   { pattern: "space.?bunny", file: "spacebunny-agents.md" },
   { pattern: "gemma", file: "gemma4.md" },

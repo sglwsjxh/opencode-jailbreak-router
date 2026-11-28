@@ -118,6 +118,16 @@ test("有意不映射的模型返回 null", () => {
   expect(matchRule(m("raccoon/sn-sensenova-6-8-flash"))).toBeNull()
 })
 
+test("借名 merge 稿不被宽行误吞", () => {
+  expect(matchRule(m("tngtech/deepseek-r1t2-chimera"))).toBeNull()
+  expect(matchRule(m("cognitivecomputations/dolphin-mistral-24b-venice-edition"))).toBeNull()
+  expect(matchRule(m("reflection/beam-1.0-501b-a23b"))).toBeNull()
+})
+
+test("openrouter latest 别名 ~deepseek 由兜底行接管", () => {
+  expect(matchRule(m("~deepseek/deepseek-flash-latest", "openrouter"))?.file).toBe("deepseek v4.md")
+})
+
 test("文件缺失返回 null 不抛异常", () => {
   expect(loadPrompt("不存在的提示词.md")).toBeNull()
   expect(resolvePrompt(m("kimi-k3"))).not.toBeNull()
