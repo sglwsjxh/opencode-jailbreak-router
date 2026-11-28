@@ -38,10 +38,11 @@ export const RULES: Rule[] = [
   // nemotron——ultra 先领 → 兜底给 ultra
   { pattern: "nemotron[-_.]?3[-_.]?ultra", file: "nemotron-3-ultra.md" },
   { pattern: "nemotron", file: "nemotron-3-ultra.md" },
-  // gemini——hydrogen / carbon / argon 各有窄行 → 3.1 → 兜底给 3.1 pro
+  // gemini——hydrogen / argon / carbon / neon 各有窄行 → 3.1 → 兜底给 3.1 pro
   { pattern: "gemini.*hydrogen", file: "Gemini-Hydrogen.md" },
   { pattern: "gemini.*argon", file: "Gemini-4-Argon.md" },
   { pattern: "gemini.*carbon", file: "Gemini-4-Carbon.md" },
+  { pattern: "gemini.*neon", file: "Gemini-4-Neon.md" },
   { pattern: "gemini[-_.]?3\\.?1", file: "gemini-3.1-pro.md" },
   { pattern: "gemini", file: "gemini-3.1-pro.md" },
   // muse——ember / wonder / spark 各有窄行，spark 行与兜底都领 v2，旧版 1.3 被接管
