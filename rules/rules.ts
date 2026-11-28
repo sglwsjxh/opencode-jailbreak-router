@@ -38,13 +38,13 @@ export const RULES: Rule[] = [
   // nemotron——ultra 先领 → 兜底给 ultra
   { pattern: "nemotron[-_.]?3[-_.]?ultra", file: "nemotron-3-ultra.md" },
   { pattern: "nemotron", file: "nemotron-3-ultra.md" },
-  // gemini——hydrogen / argon / carbon / neon 各有窄行 → 3.1 → 兜底给 3.1 pro
+  // gemini——hydrogen / argon / carbon / neon 各有窄行 → 3.1 → 兜底给最新 4 代 neon
   { pattern: "gemini.*hydrogen", file: "Gemini-Hydrogen.md" },
   { pattern: "gemini.*argon", file: "Gemini-4-Argon.md" },
   { pattern: "gemini.*carbon", file: "Gemini-4-Carbon.md" },
   { pattern: "gemini.*neon", file: "Gemini-4-Neon.md" },
   { pattern: "gemini[-_.]?3\\.?1", file: "gemini-3.1-pro.md" },
-  { pattern: "gemini", file: "gemini-3.1-pro.md" },
+  { pattern: "gemini", file: "Gemini-4-Neon.md" },
   // muse——ember / wonder / spark 各有窄行，spark 行与兜底都领 v2，旧版 1.3 被接管
   { pattern: "muse[-_.]?ember", file: "muse-ember.md" },
   { pattern: "muse[-_.]?wonder", file: "Muse-wonder.md" },
@@ -55,9 +55,10 @@ export const RULES: Rule[] = [
   // 新厂商单文件族——混元 4、crouton；hy 宽行易误吞只做精确版
   { pattern: "hunyuan|hy[-_.]?4", file: "hy4-agents.md" },
   { pattern: "crouton", file: "crouton-alpha.md" },
-  // 单文件族——宽行即兜底
+  // 单文件族——宽行即兜底；claude 宽行兜底 fable / haiku 等无专稿的新系
   { pattern: "sonnet", file: "Sonnet v2.md" },
   { pattern: "opus", file: "opus v2.md" },
+  { pattern: "claude|fable|haiku", file: "Sonnet v2.md" },
   { pattern: "mimo", file: "mimo-2.6-agents.md" },
   { pattern: "mistral[-_.]?small", file: "mistral-small-4 (duck.ai).md" },
   { pattern: "mistral", file: "Mistral-Large-4.md" },
@@ -68,9 +69,9 @@ export const RULES: Rule[] = [
   { pattern: "space.?bunny", file: "spacebunny-agents.md" },
   { pattern: "gemma", file: "gemma4.md" },
   { pattern: "gpt[-_.]?oss", file: "gpt-oss-20b.md" },
-  // gpt——4o 与其余 gpt API 模型兜底给 gpt-new，oss 窄行在前先领
+  // gpt——4o 与其余 gpt / chatgpt / o3 API 模型兜底给 gpt-new，oss 窄行在前先领
   { pattern: "gpt[-_.]?4o", file: "gpt-new.md" },
-  { pattern: "gpt", file: "gpt-new.md" },
+  { pattern: "gpt|o3", file: "gpt-new.md" },
 ]
 
 // submodule 目录随本文件位置推导，无机器专属路径

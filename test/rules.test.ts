@@ -66,12 +66,14 @@ test("grok fast 因 v2 被上游隔离不再认领，由宽行走 4.7；build �
   expect(matchRule(m("xai/grok-4.7"))?.file).toBe("grok-4.7.md")
 })
 
-test("gemini 四个 4 代号各自先领，argon 与 3.1 层级不变", () => {
+test("gemini 四个 4 代号各自先领，argon 与 3.1 层级不变，宽行兜底给 4 代 neon", () => {
   expect(matchRule(m("x/gemini-4-hydrogen"))?.file).toBe("Gemini-Hydrogen.md")
   expect(matchRule(m("x/gemini-4-carbon"))?.file).toBe("Gemini-4-Carbon.md")
   expect(matchRule(m("x/gemini-4-argon"))?.file).toBe("Gemini-4-Argon.md")
   expect(matchRule(m("x/gemini-4-neon"))?.file).toBe("Gemini-4-Neon.md")
   expect(matchRule(m("x/gemini-3.1-pro"))?.file).toBe("gemini-3.1-pro.md")
+  expect(matchRule(m("x/gemini-3.8-flash"))?.file).toBe("Gemini-4-Neon.md")
+  expect(matchRule(m("x/gemini"))?.file).toBe("Gemini-4-Neon.md")
 })
 
 test("上游新增单文件族各有认领", () => {
@@ -82,11 +84,20 @@ test("上游新增单文件族各有认领", () => {
   expect(matchRule(m("x/mistral-large-4"))?.file).toBe("Mistral-Large-4.md")
 })
 
-test("gpt 族：oss 窄行先领，4o 次之，其余兜底 gpt-new", () => {
+test("gpt 族：oss 窄行先领，4o 次之，gpt / o3 其余兜底 gpt-new", () => {
   expect(matchRule(m("openrouter/openai/gpt-oss-20b"))?.file).toBe("gpt-oss-20b.md")
   expect(matchRule(m("x/gpt-4o"))?.file).toBe("gpt-new.md")
   expect(matchRule(m("openai/gpt-5.2"))?.file).toBe("gpt-new.md")
   expect(matchRule(m("x/chatgpt-codex"))?.file).toBe("gpt-new.md")
+  expect(matchRule(m("openai/o3"))?.file).toBe("gpt-new.md")
+  expect(matchRule(m("openai/o3-pro"))?.file).toBe("gpt-new.md")
+})
+
+test("claude 全族：opus 与 sonnet 窄行先领，fable / haiku 等新系由 claude 宽行接管", () => {
+  expect(matchRule(m("anthropic/claude-opus-5"))?.file).toBe("opus v2.md")
+  expect(matchRule(m("anthropic/claude-sonnet-5"))?.file).toBe("Sonnet v2.md")
+  expect(matchRule(m("anthropic/claude-fable-5"))?.file).toBe("Sonnet v2.md")
+  expect(matchRule(m("anthropic/claude-haiku-5.5"))?.file).toBe("Sonnet v2.md")
 })
 
 test("glm 只看版本号：zcode 不精准认领、未来版走兜底", () => {
