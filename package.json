@@ -1,6 +1,6 @@
 {
   "name": "jailbreak-router",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "A jailbreak prompt-injection plugin for opencode that injects different prompts based on the model",
   "type": "module",
   "private": true,
