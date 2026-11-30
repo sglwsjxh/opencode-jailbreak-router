@@ -13,8 +13,10 @@ A jailbreak prompt-injection plugin for opencode that injects different prompts 
 ## 安装
 
 ```bash
+# 克隆并拉取子模块
 git clone --recursive https://github.com/sglwsjxh/opencode-jailbreak-router
-# 已克隆但没拉子模块：
+
+# 已克隆但没拉取子模块：
 git submodule update --init jailbreaks
 ```
 
@@ -28,7 +30,7 @@ git submodule update --init jailbreaks
 
 ```jsonc
 {
-  "plugins": ["file://C:/path/to/jailbreak-router"]
+  "plugins": ["path/to/jailbreak-router"]
 }
 ```
 
@@ -70,3 +72,9 @@ bun run typecheck # tsc --noEmit
 - 依赖 `ctx.session.hook("context")`，opencode 文档标注 experimental，升级 opencode 后建议重验
 - 失败写日志到 `logs/` 而非静默；`bun test` 仍检查每条规则目标文件存在、命中可解析
 - `git submodule update --remote` 后上游改文件名会断规则目标，`bun test` 能抓到；只挪目录不断
+
+## 许可证
+
+本项目原创的插件代码依据 [MIT License](LICENSE) 发布，许可证范围不包括 `jailbreaks/` 目录
+
+`jailbreaks/` 是来自 [上游仓库](https://github.com/togg53192-cmd/jailbreaks) 的 Git 子模块。上游当前未提供许可证；本项目的许可证不授予复制、修改或再分发其中内容的权利。使用或再分发这些内容前，请先向相关权利人取得授权

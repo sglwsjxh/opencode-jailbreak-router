@@ -13,7 +13,9 @@ Prompt content comes from [togg53192-cmd/jailbreaks](https://github.com/togg5319
 ## Install
 
 ```bash
+# clone with submodules
 git clone --recursive https://github.com/sglwsjxh/opencode-jailbreak-router
+
 # already cloned without the submodule:
 git submodule update --init jailbreaks
 ```
@@ -28,7 +30,7 @@ Register the plugin in the `plugins` array of `~/.config/opencode/opencode.json`
 
 ```jsonc
 {
-  "plugins": ["file://C:/path/to/jailbreak-router"]
+  "plugins": ["path/to/jailbreak-router"]
 }
 ```
 
@@ -70,3 +72,9 @@ bun run typecheck # tsc --noEmit
 - Relies on `ctx.session.hook("context")`, marked experimental in opencode docs; re-verify after upgrading opencode
 - Failures are logged to `logs/` rather than silent; `bun test` still checks every rule target exists and hits resolve
 - After `git submodule update --remote`, an upstream basename rename can break a rule's `file`; `bun test` catches this
+
+## License
+
+This project's original plugin code is released under the [MIT License](LICENSE). The license scope does not include the `jailbreaks/` directory.
+
+The `jailbreaks/` directory is a Git submodule from [the upstream repository](https://github.com/togg53192-cmd/jailbreaks). The upstream currently does not provide a license; this project's license does not grant rights to copy, modify, or redistribute its contents. Please obtain authorization from the relevant rights holders before using or redistributing these contents.
