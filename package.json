@@ -3,6 +3,10 @@
   "version": "0.3.0",
   "description": "A jailbreak prompt-injection plugin for opencode that injects different prompts based on the model",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sglwsjxh/opencode-jailbreak-router.git"
+  },
   "main": "./index.ts",
   "exports": {
     ".": "./index.ts"
