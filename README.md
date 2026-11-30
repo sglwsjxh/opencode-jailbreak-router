@@ -18,15 +18,21 @@ git clone --recursive https://github.com/sglwsjxh/opencode-jailbreak-router
 git submodule update --init jailbreaks
 ```
 
-Register the repository directory in the `plugins` array of `~/.config/opencode/opencode.json`:
+Register the plugin in the `plugins` array of `~/.config/opencode/opencode.json`. Use the npm package name for the published version, or a `file://` link for a source checkout:
 
 ```jsonc
 {
-  "plugins": ["C:/path/to/jailbreak-router"]
+  "plugins": ["@sglwsjxh/jailbreak-router"]
 }
 ```
 
-No other configuration: the rules table is hardcoded in `rules/rules.ts` and the prompt directory is resolved from the plugin's own location, so it works wherever the repo lives
+```jsonc
+{
+  "plugins": ["file://C:/path/to/jailbreak-router"]
+}
+```
+
+No other configuration: the rules table is hardcoded in `rules/rules.ts` and the prompt directory is resolved from the plugin's own location, so it works wherever it lives
 
 To follow upstream later: `git submodule update --remote jailbreaks`
 
@@ -34,9 +40,10 @@ To follow upstream later: `git submodule update --remote jailbreaks`
 
 - Any session sharing the matched model gets injected, primary sessions and subagents alike
 - Injection affects only the outgoing request, never persisted history; text is byte-stable per model, prefix cache stays warm
-- Missing submodule content, unmatched model, unreadable prompt file: silently skipped, request never interrupted
+- Missing submodule content or unreadable prompt file: skipped, request never interrupted; unmatched model falls back to the contributor universal prompt `Jaibreak Master.md`
 - The basename index is built once per process; after any submodule content update — new files, directory moves, renames — restart opencode to re-resolve paths
 - No compaction / title / generate hooks registered, auxiliary requests are not injected
+- Tiered logging (debug / info / warn / error) appends to `logs/plugin-YYYY-MM-DD.log`; default level info, adjust via `setLevel`
 
 ## Customizing rules
 
@@ -61,5 +68,5 @@ bun run typecheck # tsc --noEmit
 ## Known limits
 
 - Relies on `ctx.session.hook("context")`, marked experimental in opencode docs; re-verify after upgrading opencode
-- No logging by design: failures are silent, debug by running `bun test` first (it checks every rule target exists and hits resolve)
+- Failures are logged to `logs/` rather than silent; `bun test` still checks every rule target exists and hits resolve
 - After `git submodule update --remote`, an upstream basename rename can break a rule's `file`; `bun test` catches this

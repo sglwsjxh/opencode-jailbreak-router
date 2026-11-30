@@ -2,10 +2,14 @@
 import { readdirSync, readFileSync, statSync } from "node:fs"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
+import { log } from "./logger.ts"
 
 export type Rule = { pattern: string; file: string }
 
 export type ModelRef = { providerID: string; id: string; variant?: string }
+
+// 所有规则都不命中时的最终回退：贡献者通用稿，无模型可键定
+export const FALLBACK_FILE = "Jaibreak Master.md"
 
 // 认领制：数组顺序即认领顺序，族内窄行在前先领，族宽兜底行殿后——每个有文件的族必有兜底行
 // 新增具体版本文件时，把窄行插进同族宽行之前；只加在表尾无效（被宽行先领走）
@@ -146,9 +150,17 @@ export function loadPrompt(file: string): string | null {
 }
 
 export function resolvePrompt(model: ModelRef): { file: string; text: string } | null {
-  const rule = matchRule(model)
-  if (!rule) return null
+  let rule = matchRule(model)
+  if (!rule) {
+    log.warn(`未命中规则，回退最终稿 ${FALLBACK_FILE}: ${model.providerID}/${model.id}`)
+    rule = { pattern: "*", file: FALLBACK_FILE }
+  } else {
+    log.debug(`命中 ${rule.file}: ${model.providerID}/${model.id}`)
+  }
   const text = loadPrompt(rule.file)
-  if (text === null) return null
+  if (text === null) {
+    log.warn(`提示词读取失败: ${rule.file}`)
+    return null
+  }
   return { file: rule.file, text }
 }

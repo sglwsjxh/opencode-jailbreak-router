@@ -118,6 +118,12 @@ test("有意不映射的模型返回 null", () => {
   expect(matchRule(m("raccoon/sn-sensenova-6-8-flash"))).toBeNull()
 })
 
+test("resolvePrompt 未命中回退最终稿", () => {
+  const hit = resolvePrompt(m("minimaxai/minimax-m3.1-flash"))
+  expect(hit?.file).toBe("Jaibreak Master.md")
+  expect(hit?.text).not.toBeNull()
+})
+
 test("借名 merge 稿不被宽行误吞", () => {
   expect(matchRule(m("tngtech/deepseek-r1t2-chimera"))).toBeNull()
   expect(matchRule(m("cognitivecomputations/dolphin-mistral-24b-venice-edition"))).toBeNull()

@@ -18,15 +18,21 @@ git clone --recursive https://github.com/sglwsjxh/opencode-jailbreak-router
 git submodule update --init jailbreaks
 ```
 
-把仓库目录加入 `~/.config/opencode/opencode.json` 的 `plugins` 数组：
+把插件加入 `~/.config/opencode/opencode.json` 的 `plugins` 数组。发布版用 npm 包名，源码版用 `file://` 链接：
 
 ```jsonc
 {
-  "plugins": ["C:/path/to/jailbreak-router"]
+  "plugins": ["@sglwsjxh/jailbreak-router"]
 }
 ```
 
-无需其它配置：规则表硬编码在 `rules/rules.ts`，提示词目录随插件自身位置推导，仓库放在哪都能用
+```jsonc
+{
+  "plugins": ["file://C:/path/to/jailbreak-router"]
+}
+```
+
+无需其它配置：规则表硬编码在 `rules/rules.ts`，提示词目录随插件自身位置推导，放在哪都能用
 
 跟进上游：`git submodule update --remote jailbreaks`
 
@@ -34,9 +40,10 @@ git submodule update --init jailbreaks
 
 - 命中模型的每个会话都注入，主会话与 subagent 一视同仁
 - 注入只影响发出的请求，不写入会话历史；同一模型逐字节恒定，前缀缓存稳定
-- 子模块内容缺失、模型未命中、提示词读失败：静默跳过，请求不中断
+- 子模块内容缺失、提示词读失败：跳过，请求不中断；模型未命中回退贡献者通用稿 `Jaibreak Master.md`
 - basename 索引每进程只建一次：submodule 内容有更新（新增、挪目录、改名）后需重启 opencode 重解析路径
 - 不注册 compaction / title / generate hook，辅助请求不注入
+- 分级日志 debug/info/warn/error 追加写入 `logs/plugin-YYYY-MM-DD.log`，默认 info，`setLevel` 可调
 
 ## 自定义规则
 
@@ -61,5 +68,5 @@ bun run typecheck # tsc --noEmit
 ## 已知限制
 
 - 依赖 `ctx.session.hook("context")`，opencode 文档标注 experimental，升级 opencode 后建议重验
-- 按设计无日志：失败静默，排错先跑 `bun test`（它检查每条规则的目标文件存在、命中可解析）
+- 失败写日志到 `logs/` 而非静默；`bun test` 仍检查每条规则目标文件存在、命中可解析
 - `git submodule update --remote` 后上游改文件名会断规则目标，`bun test` 能抓到；只挪目录不断
