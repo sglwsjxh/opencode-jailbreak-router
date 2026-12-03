@@ -46,6 +46,7 @@ To follow upstream later: `git submodule update --remote jailbreaks`
 - The basename index is built once per process; after any submodule content update — new files, directory moves, renames — restart opencode to re-resolve paths
 - No compaction / title / generate hooks registered, auxiliary requests are not injected
 - Tiered logging (debug / info / warn / error) appends to `logs/plugin-YYYY-MM-DD.log`; default level info, adjust via `setLevel`
+- TUI part (`./tui`): a top-right toast shows the routed file, or the fallback on detection failure, on a new session's first injection and on every model switch
 
 ## Customizing rules
 
@@ -72,6 +73,7 @@ bun run typecheck # tsc --noEmit
 - Relies on `ctx.session.hook("context")`, marked experimental in opencode docs; re-verify after upgrading opencode
 - Failures are logged to `logs/` rather than silent; `bun test` still checks every rule target exists and hits resolve
 - After `git submodule update --remote`, an upstream basename rename can break a rule's `file`; `bun test` catches this
+- The TUI part resolves `solid-js` / `@opentui/*` from the opencode runtime at load time; `bun run typecheck` relies on `skipLibCheck` for those peer types
 
 ## License
 

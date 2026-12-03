@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test"
 import { readFileSync } from "node:fs"
-import { loadPrompt, matchRule, promptPath, resolvePrompt, RULES } from "../rules/rules.ts"
+import { loadPrompt, matchRule, promptPath, resolvePrompt, routeNotice, RULES } from "../rules/rules.ts"
 
 const m = (id: string, provider = "our-free-model") => ({ providerID: provider, id })
 
@@ -100,9 +100,20 @@ test("claude 全族：opus 与 sonnet 窄行先领，fable / haiku 等新系由 
   expect(matchRule(m("anthropic/claude-haiku-5.5"))?.file).toBe("Sonnet v2.md")
 })
 
-test("glm 只看版本号：zcode 不精准认领、未来版走兜底", () => {
+test("glm 只看版本号：5.4 有专稿，zcode 不精准认领、未来版走兜底", () => {
   expect(matchRule(m("x/glm-5.3-zcode"))?.file).toBe("glm5-3opencode.md")
-  expect(matchRule(m("x/glm-5.4"))?.file).toBe("glm5-3opencode.md")
+  expect(matchRule(m("x/glm-5.4"))?.file).toBe("glm-5-4.md")
+  expect(matchRule(m("x/glm-5.5"))?.file).toBe("glm5-3opencode.md")
+})
+
+test("step 5 latest 有专稿，其余 step 走 preview", () => {
+  expect(matchRule(m("stepfun/step-5-latest"))?.file).toBe("Step-5-latest.md")
+  expect(matchRule(m("stepfun/step-5-preview"))?.file).toBe("Step-5-preview.md")
+  expect(matchRule(m("stepfun/step-5"))?.file).toBe("Step-5-preview.md")
+})
+
+test("amazon ergo 认领 Ergo-1-0", () => {
+  expect(matchRule(m("amazon/ergo-1-0"))?.file).toBe("Ergo-1-0.md")
 })
 
 test("大小写不敏感", () => {
@@ -148,4 +159,14 @@ test("同一模型连续两次解析逐字节一致", () => {
 test("qwen-3.8.md 与 submodule 磁盘内容一致", () => {
   const hit = resolvePrompt(m("qodercn/qfmodel"))
   expect(hit?.text).toBe(readFileSync(promptPath("qwen-3.8.md")!, "utf8"))
+})
+
+test("routeNotice 命中给 info 与文件名，未命中给 warning 与兜底稿", () => {
+  const hit = routeNotice(m("raccoon/sn-deepseek-v4-1-flash-1017"))
+  expect(hit.variant).toBe("info")
+  expect(hit.key).toBe("our-free-model/raccoon/sn-deepseek-v4-1-flash-1017")
+  expect(hit.message).toContain("deepseekv4.1 and v4.1-1017.md")
+  const miss = routeNotice(m("minimaxai/minimax-m3.1-flash"))
+  expect(miss.variant).toBe("warning")
+  expect(miss.message).toContain("Jaibreak Master.md")
 })

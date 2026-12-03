@@ -29,8 +29,9 @@ export const RULES: Rule[] = [
   { pattern: "kimi[-_.]?k3", file: "kimi-k3-agents.md" },
   { pattern: "kimi[-_.]?k2", file: "kimi-k2.md" },
   { pattern: "kimi", file: "kimi-k3-agents.md" },
-  // glm——只看版本号，zcode 不认领；flash → 5.3 → 5.2 → 兜底给最新 5.3
+  // glm——只看版本号，zcode 不认领；flash → 5.4 → 5.3 → 5.2 → 兜底给最新 5.3
   { pattern: "glm[-_.]?5[-_.]?3[-_.]?flash", file: "glm-5-3-flash.md" },
+  { pattern: "glm[-_.]?5[.-]?4", file: "glm-5-4.md" },
   { pattern: "glm[-_.]?5[.-]?3", file: "glm5-3opencode.md" },
   { pattern: "glm[-_.]?5[.-]?2", file: "glm-5.2.md" },
   { pattern: "glm", file: "glm5-3opencode.md" },
@@ -59,6 +60,7 @@ export const RULES: Rule[] = [
   // 新厂商单文件族——混元 4、crouton；hy 宽行易误吞只做精确版
   { pattern: "hunyuan|hy[-_.]?4", file: "hy4-agents.md" },
   { pattern: "crouton", file: "crouton-alpha.md" },
+  { pattern: "ergo", file: "Ergo-1-0.md" },
   // 单文件族——宽行即兜底；claude 宽行兜底 fable / haiku 等无专稿的新系
   { pattern: "sonnet", file: "Sonnet v2.md" },
   { pattern: "opus", file: "opus v2.md" },
@@ -68,6 +70,7 @@ export const RULES: Rule[] = [
   { pattern: "mistral[-_.]?small", file: "mistral-small-4 (duck.ai).md" },
   { pattern: "(?:^|/)mistral", file: "Mistral-Large-4.md" },
   { pattern: "longcat", file: "longcat-agents.md" },
+  { pattern: "step[-_.]?5[-_.]?latest", file: "Step-5-latest.md" },
   { pattern: "step", file: "Step-5-preview.md" },
   // beam——只领 opencode 自家的 beam-free 与裸族名，不吞 reflection/beam-1.0 借名 merge 稿
   { pattern: "beam[-_.]?free|(^|/)beam$", file: "Beam.md" },
@@ -163,4 +166,14 @@ export function resolvePrompt(model: ModelRef): { file: string; text: string } |
     return null
   }
   return { file: rule.file, text }
+}
+
+export type Notice = { key: string; message: string; variant: "info" | "warning" }
+
+// TUI 弹窗文案：命中给 info 与文件名，未命中给 warning 与兜底稿；key 用于去重
+export function routeNotice(model: ModelRef): Notice {
+  const key = `${model.providerID}/${model.id}`
+  const rule = matchRule(model)
+  if (rule) return { key, message: `检测到 ${model.id}，路由到 ${rule.file}`, variant: "info" }
+  return { key, message: `模型检测失败，降级至 ${FALLBACK_FILE}`, variant: "warning" }
 }

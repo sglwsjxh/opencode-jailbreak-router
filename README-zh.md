@@ -46,6 +46,7 @@ git submodule update --init jailbreaks
 - basename 索引每进程只建一次：submodule 内容有更新（新增、挪目录、改名）后需重启 opencode 重解析路径
 - 不注册 compaction / title / generate hook，辅助请求不注入
 - 分级日志 debug/info/warn/error 追加写入 `logs/plugin-YYYY-MM-DD.log`，默认 info，`setLevel` 可调
+- TUI part（`./tui`）：新 session 首次注入、以及每次模型切换时，右上角 toast 显示命中的文件；检测失败则提示降级到兜底稿
 
 ## 自定义规则
 
@@ -72,6 +73,7 @@ bun run typecheck # tsc --noEmit
 - 依赖 `ctx.session.hook("context")`，opencode 文档标注 experimental，升级 opencode 后建议重验
 - 失败写日志到 `logs/` 而非静默；`bun test` 仍检查每条规则目标文件存在、命中可解析
 - `git submodule update --remote` 后上游改文件名会断规则目标，`bun test` 能抓到；只挪目录不断
+- TUI part 在加载时从 opencode 运行时解析 `solid-js` / `@opentui/*`；`bun run typecheck` 靠 `skipLibCheck` 跳过这些 peer 类型
 
 ## 许可证
 
