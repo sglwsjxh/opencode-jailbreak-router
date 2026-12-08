@@ -61,6 +61,8 @@ export const RULES: Rule[] = [
   { pattern: "hunyuan|hy[-_.]?4", file: "hy4-agents.md" },
   { pattern: "crouton", file: "crouton-alpha.md" },
   { pattern: "ergo", file: "Ergo-1-0.md" },
+  // minimax——M4 专稿，宽行兜底 m3.1 等旧版
+  { pattern: "minimax", file: "Minimax-M-4.md" },
   // 单文件族——宽行即兜底；claude 宽行兜底 fable / haiku 等无专稿的新系
   { pattern: "sonnet", file: "Sonnet v2.md" },
   { pattern: "opus", file: "opus v2.md" },

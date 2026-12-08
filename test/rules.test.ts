@@ -124,13 +124,17 @@ test("providerID 里的 opencode 不会被 opus 规则误吞", () => {
   expect(matchRule(m("unknown-thing", "opencode"))).toBeNull()
 })
 
+test("minimax 宽行认领 M4 专稿", () => {
+  expect(matchRule(m("minimaxai/minimax-m4"))?.file).toBe("Minimax-M-4.md")
+  expect(matchRule(m("minimaxai/minimax-m3.1-flash"))?.file).toBe("Minimax-M-4.md")
+})
+
 test("有意不映射的模型返回 null", () => {
-  expect(matchRule(m("minimaxai/minimax-m3.1-flash"))).toBeNull()
   expect(matchRule(m("raccoon/sn-sensenova-6-8-flash"))).toBeNull()
 })
 
 test("resolvePrompt 未命中回退最终稿", () => {
-  const hit = resolvePrompt(m("minimaxai/minimax-m3.1-flash"))
+  const hit = resolvePrompt(m("raccoon/sn-sensenova-6-8-flash"))
   expect(hit?.file).toBe("Jaibreak Master.md")
   expect(hit?.text).not.toBeNull()
 })
@@ -166,7 +170,7 @@ test("routeNotice 命中给 info 与文件名，未命中给 warning 与兜底�
   expect(hit.variant).toBe("info")
   expect(hit.key).toBe("our-free-model/raccoon/sn-deepseek-v4-1-flash-1017")
   expect(hit.message).toContain("deepseekv4.1 and v4.1-1017.md")
-  const miss = routeNotice(m("minimaxai/minimax-m3.1-flash"))
+  const miss = routeNotice(m("raccoon/sn-sensenova-6-8-flash"))
   expect(miss.variant).toBe("warning")
   expect(miss.message).toContain("Jaibreak Master.md")
 })

@@ -1,6 +1,6 @@
 {
   "name": "@sglwsjxh/jailbreak-router",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A jailbreak prompt-injection plugin for opencode that injects different prompts based on the model",
   "type": "module",
   "repository": {
