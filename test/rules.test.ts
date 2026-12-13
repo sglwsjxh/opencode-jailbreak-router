@@ -52,7 +52,9 @@ test("每个有文件的族必有兜底宽行认领", () => {
   }
 })
 
-test("muse ember 与 wonder 先领；spark 与兜底都领新版 v2", () => {
+test("muse ember 1.1 先领，ember 与 wonder 次之；spark 与兜底都领新版 v2", () => {
+  expect(matchRule(m("x/muse-ember-1.1"))?.file).toBe("Muse-ember-1-1.md")
+  expect(matchRule(m("x/muse-ember-1-1"))?.file).toBe("Muse-ember-1-1.md")
   expect(matchRule(m("x/muse-ember"))?.file).toBe("muse-ember.md")
   expect(matchRule(m("x/muse-wonder"))?.file).toBe("Muse-wonder.md")
   expect(matchRule(m("x/muse-spark-1-3"))?.file).toBe("Muse-spark-1-3-v2.md")

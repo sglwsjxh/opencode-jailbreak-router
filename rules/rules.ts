@@ -50,7 +50,8 @@ export const RULES: Rule[] = [
   { pattern: "gemini.*neon", file: "Gemini-4-Neon.md" },
   { pattern: "gemini[-_.]?3\\.?1", file: "gemini-3.1-pro.md" },
   { pattern: "gemini", file: "Gemini-4-Neon.md" },
-  // muse——ember / wonder / spark 各有窄行，spark 行与兜底都领 v2，旧版 1.3 被接管
+  // muse——ember 1.1 专稿先领 → ember → wonder / spark 各有窄行，spark 行与兜底都领 v2，旧版 1.3 被接管
+  { pattern: "muse[-_.]?ember[-_.]?1[-_.]?1", file: "Muse-ember-1-1.md" },
   { pattern: "muse[-_.]?ember", file: "muse-ember.md" },
   { pattern: "muse[-_.]?wonder", file: "Muse-wonder.md" },
   { pattern: "muse[-_.]?spark", file: "Muse-spark-1-3-v2.md" },
