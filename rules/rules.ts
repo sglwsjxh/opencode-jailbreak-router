@@ -18,7 +18,8 @@ export const FALLBACK_FILE = "Jaibreak Master.md"
 // chatgpt-free-tier / gemini-chat / kimi-standard 是消费端聊天入口稿，对应模型 API ID 一律由族宽行接管；
 // Unified 与 Jaibreak Master 是贡献者通用稿无模型可键定；qwen-preferences 上游是只有 BOM 的空文件
 export const RULES: Rule[] = [
-  // deepseek——1017 专用版先领 → 4.1 → 4 系 → 3 系 → 兜底给官方 deepseek 族（排除 tngtech 等借名 merge 稿）
+  // deepseek——1214 专用版先领 → 1017 专用版 → 4.1 → 4 系 → 3 系 → 兜底给官方 deepseek 族（排除 tngtech 等借名 merge 稿）
+  { pattern: "deepseek.*1214", file: "deepseekv4-1-flash-1214.md" },
   { pattern: "deepseek.*1017", file: "deepseekv4.1 and v4.1-1017.md" },
   { pattern: "deepseek[-_.]?v?4[-_.]?1", file: "deepseek-4-1.md" },
   { pattern: "deepseek[-_.]?v?4", file: "deepseek v4.md" },

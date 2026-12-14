@@ -29,7 +29,9 @@ test("qwen 4 系各写法认领 Qwen-4-max，3 系与裸 qwen 不受影响", () 
   expect(matchRule(m("x/qwen"))?.file).toBe("qwen-3.8.md")
 })
 
-test("deepseek 族层级：1017 先领，4.1 次之，4/3 系各有认领，兜底给最新", () => {
+test("deepseek 族层级：1214 先领，1017 次之，4.1 再之，4/3 系各有认领，兜底给最新", () => {
+  expect(matchRule(m("raccoon/sn-deepseek-v4-1-flash-1214"))?.file).toBe("deepseekv4-1-flash-1214.md")
+  expect(matchRule(m("deepseek-v4.1-1214"))?.file).toBe("deepseekv4-1-flash-1214.md")
   expect(matchRule(m("raccoon/sn-deepseek-v4-1-flash-1017"))?.file).toBe("deepseekv4.1 and v4.1-1017.md")
   expect(matchRule(m("deepseek-v4.1-1017"))?.file).toBe("deepseekv4.1 and v4.1-1017.md")
   expect(matchRule(m("deepseek-v4.1-flash-free", "opencode"))?.file).toBe("deepseek-4-1.md")
